@@ -20,14 +20,19 @@ import {
   Heart,
   Maximize2,
   X,
-  ChevronLeft
+  ChevronLeft,
+  FileText,
+  ExternalLink,
+  Download,
+  Calendar
 } from 'lucide-react';
 import { 
   EXECUTIVE_PROFILE, 
   AWARDS_AND_DISTINCTIONS,
   CEO_AUTOBIOGRAPHY_PARAGRAPHS,
   PHYSICAL_AWARDS_GALLERY,
-  PhysicalAwardRecord
+  ENDORSEMENT_DOCUMENTS,
+  EndorsementDocumentRecord
 } from '../data/corporateData';
 
 interface CEOPageProps {
@@ -57,23 +62,31 @@ export const CEOPage: React.FC<CEOPageProps> = ({ onBackToHome, onContact, onOpe
   // State for active physical award in Lightbox
   const [activeAwardIndex, setActiveAwardIndex] = useState<number | null>(null);
 
+  // State for active endorsement letter or PDF document in Viewer Modal
+  const [activeDoc, setActiveDoc] = useState<EndorsementDocumentRecord | null>(null);
+
   // Awards 1-10 are shown initially, awards 11-15 are hidden behind toggle
   const initialAwards = AWARDS_AND_DISTINCTIONS.slice(0, 10);
   const remainingAwards = AWARDS_AND_DISTINCTIONS.slice(10, 15);
 
-  // Keyboard navigation for Lightbox
+  // Keyboard navigation for Award Lightbox & Document Modal
   useEffect(() => {
-    if (activeAwardIndex === null) return;
+    if (activeAwardIndex === null && activeDoc === null) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setActiveAwardIndex(null);
-      if (e.key === 'ArrowRight') {
-        setActiveAwardIndex((prev) => (prev !== null ? (prev + 1) % PHYSICAL_AWARDS_GALLERY.length : null));
+      if (e.key === 'Escape') {
+        setActiveAwardIndex(null);
+        setActiveDoc(null);
       }
-      if (e.key === 'ArrowLeft') {
-        setActiveAwardIndex((prev) => 
-          prev !== null ? (prev - 1 + PHYSICAL_AWARDS_GALLERY.length) % PHYSICAL_AWARDS_GALLERY.length : null
-        );
+      if (activeAwardIndex !== null) {
+        if (e.key === 'ArrowRight') {
+          setActiveAwardIndex((prev) => (prev !== null ? (prev + 1) % PHYSICAL_AWARDS_GALLERY.length : null));
+        }
+        if (e.key === 'ArrowLeft') {
+          setActiveAwardIndex((prev) => 
+            prev !== null ? (prev - 1 + PHYSICAL_AWARDS_GALLERY.length) % PHYSICAL_AWARDS_GALLERY.length : null
+          );
+        }
       }
     };
 
@@ -84,7 +97,7 @@ export const CEOPage: React.FC<CEOPageProps> = ({ onBackToHome, onContact, onOpe
       window.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = 'auto';
     };
-  }, [activeAwardIndex]);
+  }, [activeAwardIndex, activeDoc]);
 
   const activeAward = activeAwardIndex !== null ? PHYSICAL_AWARDS_GALLERY[activeAwardIndex] : null;
 
@@ -832,6 +845,158 @@ export const CEOPage: React.FC<CEOPageProps> = ({ onBackToHome, onContact, onOpe
         </div>
       </section>
 
+      {/* Official Letters & Humanitarian Commendations */}
+      <section id="letters-and-documents" className="py-12 sm:py-16 bg-[#F8F9FA] border-t border-black/5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+          <div className="mb-10 text-center max-w-3xl mx-auto">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0A1913] uppercase tracking-wider mb-2">
+              <span className="text-[#84E262]">✱</span>
+              <span>Verified Records & Correspondence</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-black text-[#0A1913] tracking-tight">
+              Official Letters & Humanitarian Commendations
+            </h2>
+            <p className="text-sm sm:text-base text-neutral-600 mt-2 leading-relaxed">
+              Authenticated appreciation letters and documents from partner foundations recognizing medical outreaches and community sponsorship.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {ENDORSEMENT_DOCUMENTS.map((doc) => (
+              <motion.div
+                key={doc.id}
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.3 }}
+                className="bg-white shadow-md hover:shadow-xl transition-all duration-300 border border-black/5 flex flex-col justify-between overflow-hidden"
+              >
+                {/* Top Document Preview Frame */}
+                <div
+                  onClick={() => setActiveDoc(doc)}
+                  className="relative h-64 sm:h-72 bg-[#0A1913] overflow-hidden cursor-pointer group"
+                >
+                  {doc.type === 'letter' ? (
+                    <img
+                      src={doc.fileUrl}
+                      alt={doc.title}
+                      className="w-full h-full object-cover object-top group-hover:scale-103 transition-transform duration-500"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-neutral-100 relative overflow-hidden">
+                      <iframe
+                        src={`${doc.fileUrl}#toolbar=0&navpanes=0&scrollbar=0`}
+                        title={doc.title}
+                        className="w-full h-[520px] pointer-events-none border-0 scale-100 origin-top"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0A1913]/85 via-[#0A1913]/15 to-transparent" />
+                    </div>
+                  )}
+
+                  {doc.type === 'letter' && (
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0A1913]/80 via-transparent to-[#0A1913]/25" />
+                  )}
+
+                  {/* Top Badges */}
+                  <div className="absolute top-4 inset-x-4 flex items-center justify-between z-10">
+                    <span className="px-2.5 py-1 bg-[#0A1913] text-[#84E262] text-[10px] font-black uppercase tracking-wider inline-flex items-center gap-1.5">
+                      <FileText className="w-3 h-3" />
+                      {doc.fileTypeLabel}
+                    </span>
+                    <span className="px-2.5 py-1 bg-white/95 text-[#0A1913] text-[10px] font-mono font-bold inline-flex items-center gap-1">
+                      <Calendar className="w-3 h-3 text-emerald-700" />
+                      {doc.date}
+                    </span>
+                  </div>
+
+                  {/* Center Hover Action */}
+                  <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-20">
+                    <span className="px-4 py-2 bg-[#84E262] text-[#0A1913] text-xs font-black uppercase tracking-wider inline-flex items-center gap-2 shadow-lg">
+                      <Maximize2 className="w-3.5 h-3.5 stroke-[2.5]" />
+                      {doc.type === 'pdf' ? 'Open Full PDF Document' : 'Inspect Full Letter'}
+                    </span>
+                  </div>
+
+                  {/* Bottom Sender Tag */}
+                  <div className="absolute bottom-3 left-4 right-4 z-10 text-white">
+                    <div className="text-[11px] font-bold text-[#84E262] uppercase tracking-wider">
+                      {doc.origin}
+                    </div>
+                    <div className="text-sm font-black truncate">
+                      {doc.sender}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Card Details & Executive Summary */}
+                <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between space-y-5">
+                  <div className="space-y-4">
+                    <h3 className="text-lg sm:text-xl font-black text-[#0A1913] leading-snug">
+                      {doc.title}
+                    </h3>
+
+                    <div className="p-4 bg-[#F8F9FA] border-l-2 border-[#84E262] space-y-1.5">
+                      <div className="text-[10px] font-black uppercase tracking-wider text-emerald-800">
+                        Document Summary
+                      </div>
+                      <p className="text-xs sm:text-sm text-neutral-700 leading-relaxed">
+                        {doc.summary}
+                      </p>
+                    </div>
+
+                    <ul className="space-y-1.5">
+                      {doc.highlights.map((point, idx) => (
+                        <li key={idx} className="flex items-start gap-2 text-xs text-neutral-700 font-medium">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5" />
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="pt-4 border-t border-black/5 space-y-4">
+                    <div className="text-[11px] text-neutral-500">
+                      <span className="font-bold text-[#0A1913]">Signed by:</span> {doc.signatories}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        onClick={() => setActiveDoc(doc)}
+                        className="flex-1 sm:flex-initial px-4 py-2.5 bg-[#0A1913] hover:bg-[#153428] text-white text-xs font-bold transition-colors cursor-pointer border-0 inline-flex items-center justify-center gap-2"
+                      >
+                        <Maximize2 className="w-3.5 h-3.5 text-[#84E262]" />
+                        <span>{doc.type === 'pdf' ? 'View Full Document' : 'View Full Letter'}</span>
+                      </button>
+
+                      <a
+                        href={doc.fileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-4 py-2.5 bg-neutral-100 hover:bg-neutral-200 text-[#0A1913] text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>Open File</span>
+                      </a>
+
+                      <a
+                        href={doc.fileUrl}
+                        download
+                        className="px-3.5 py-2.5 bg-neutral-100 hover:bg-neutral-200 text-[#0A1913] text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5"
+                        aria-label={`Download ${doc.title}`}
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+        </div>
+      </section>
+
       {/* Corporate Governance & Executive Secretariat CTA */}
       <section className="pt-12 sm:pt-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -995,6 +1160,133 @@ export const CEOPage: React.FC<CEOPageProps> = ({ onBackToHome, onContact, onOpe
                 </div>
               </div>
 
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Full-Screen Letter & PDF Document Viewer Modal */}
+      <AnimatePresence>
+        {activeDoc !== null && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/92 backdrop-blur-md"
+            onClick={() => setActiveDoc(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.96, opacity: 0, y: 12 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.96, opacity: 0, y: 12 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className="relative w-full max-w-6xl bg-[#0A1913] border border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Modal Header */}
+              <div className="p-4 sm:px-6 bg-[#07130F] border-b border-white/10 flex items-center justify-between gap-4 shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="px-2.5 py-1 bg-[#84E262] text-[#0A1913] text-[10px] font-black uppercase tracking-wider shrink-0">
+                    {activeDoc.fileTypeLabel}
+                  </span>
+                  <h3 className="text-white font-bold text-sm sm:text-base truncate">
+                    {activeDoc.title}
+                  </h3>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <a
+                    href={activeDoc.fileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors inline-flex items-center gap-1.5"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Open Original</span>
+                  </a>
+                  <a
+                    href={activeDoc.fileUrl}
+                    download
+                    className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors inline-flex items-center gap-1.5"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Download</span>
+                  </a>
+                  <button
+                    onClick={() => setActiveDoc(null)}
+                    aria-label="Close document viewer"
+                    className="p-2 bg-white/10 hover:bg-white/20 text-white hover:text-[#84E262] transition-colors cursor-pointer border-0"
+                  >
+                    <X className="w-5 h-5 stroke-[2.5]" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Modal Body: Viewer + Summary */}
+              <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+                <div className="lg:col-span-8 bg-neutral-950 flex items-center justify-center p-2 sm:p-4 overflow-auto min-h-[380px]">
+                  {activeDoc.type === 'letter' ? (
+                    <img
+                      src={activeDoc.fileUrl}
+                      alt={activeDoc.title}
+                      className="max-h-[72vh] max-w-full w-auto h-auto object-contain shadow-2xl"
+                    />
+                  ) : (
+                    <iframe
+                      src={activeDoc.fileUrl}
+                      title={activeDoc.title}
+                      className="w-full h-[65vh] lg:h-[74vh] bg-white border-0"
+                    />
+                  )}
+                </div>
+
+                <div className="lg:col-span-4 bg-[#07130F] border-t lg:border-t-0 lg:border-l border-white/10 p-5 sm:p-6 text-white overflow-y-auto space-y-5">
+                  <div>
+                    <div className="text-[10px] font-black uppercase tracking-wider text-[#84E262] mb-1">
+                      Issuing Organization
+                    </div>
+                    <div className="text-sm font-bold text-white">
+                      {activeDoc.sender}
+                    </div>
+                    <div className="text-xs text-neutral-400 mt-1">
+                      {activeDoc.date} · {activeDoc.origin}
+                    </div>
+                  </div>
+
+                  <div className="p-4 bg-white/5 border-l-2 border-[#84E262] space-y-1.5">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-[#84E262]">
+                      Executive Summary
+                    </div>
+                    <p className="text-xs text-neutral-200 leading-relaxed">
+                      {activeDoc.summary}
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-neutral-400">
+                      Key Outcomes
+                    </div>
+                    <ul className="space-y-2">
+                      {activeDoc.highlights.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-2 text-xs text-neutral-200">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#84E262] shrink-0 mt-0.5" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="pt-4 border-t border-white/10 space-y-1 text-xs text-neutral-400">
+                    <div>
+                      <span className="text-neutral-300 font-semibold">Addressed to:</span> {activeDoc.recipient}
+                    </div>
+                    <div>
+                      <span className="text-neutral-300 font-semibold">Signatories:</span> {activeDoc.signatories}
+                    </div>
+                  </div>
+                </div>
+              </div>
             </motion.div>
           </motion.div>
         )}

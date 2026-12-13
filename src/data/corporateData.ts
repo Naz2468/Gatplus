@@ -456,3 +456,60 @@ export const GOVERNANCE_DIRECTOR = {
     "Senior Risk & Contract Assurance Strategist"
   ]
 };
+
+export interface EndorsementDocumentRecord {
+  id: string;
+  type: 'letter' | 'pdf';
+  fileTypeLabel: string;
+  title: string;
+  sender: string;
+  recipient: string;
+  date: string;
+  origin: string;
+  signatories: string;
+  summary: string;
+  highlights: string[];
+  fileUrl: string;
+}
+
+export const ENDORSEMENT_DOCUMENTS: EndorsementDocumentRecord[] = [
+  {
+    id: "fwfi-appreciation-letter",
+    type: "letter",
+    fileTypeLabel: "Official Letter",
+    title: "Letter of Appreciation for Humanitarian Medical Outreach Sponsorship",
+    sender: "Favoured Women Fellowship International (FWFI)",
+    recipient: "The CEO, Hon. Gbenga Eleduma Foundation, Abuja",
+    date: "December 7, 2026",
+    origin: "Manchester, United Kingdom",
+    signatories: "Dr. Ibiso Imonitie (Founder & Visioner) & Tammy Williams (Global Welfare & Charity Executive)",
+    summary:
+      "Favoured Women Fellowship International (FWFI), a UK-headquartered Christian women's charity, expresses heartfelt gratitude to the Hon. Gbenga Eleduma Foundation for sponsoring its November 2026 medical outreach. The sponsorship funded a successful surgery and ongoing recovery for an Owo, Ondo State indigene and strengthened joint humanitarian outreach across Ondo State.",
+    highlights: [
+      "Sponsored November 2026 medical outreach programme",
+      "Funded successful life-changing surgery for an Owo indigene",
+      "Deepened UK–Nigeria humanitarian collaboration in Ondo State"
+    ],
+    fileUrl: "/assets/aistudio/WhatsApp_Image_2026-12-13_at_11.04.07_AM_e18b842d.jpeg"
+  },
+  {
+    id: "ayewo-premiere-pdf",
+    type: "pdf",
+    fileTypeLabel: "PDF Document · 2 Pages",
+    title: "Appreciation for Supporting ÀYÈWÒ (Check-Up) Movie Premiere & Medical Outreach",
+    sender: "Bukfag Films & Entertainment Limited (with Holistic Healthcare Foundation)",
+    recipient: "Honorable Gbenga Eleduma, Owo/Ose LGA, Ondo State",
+    date: "December 13, 2026",
+    origin: "Owo, Ondo State, Nigeria",
+    signatories: "Bukola Fagbuyi (MD/CEO, Bukfag Films & Entertainment Ltd) · Cc: Holistic Healthcare Foundation",
+    summary:
+      "Bukfag Films & Entertainment Limited and Holistic Healthcare Foundation thank Honorable Gbenga Eleduma (and Mrs. Eleduma for hosting their team) for providing the platform and financial sponsorship for the ÀYÈWÒ ('Check-Up') medical-awareness movie premiere in Owo. His support combined public health sensitization with free medical check-ups, eye screenings, glucometers, blood pressure machines, eyeglasses, and free cataract surgeries for residents.",
+    highlights: [
+      "Free medical check-ups, eye screenings & free cataract surgeries",
+      "Distribution of glucometers, sphygmomanometers (BP monitors) & eyeglasses",
+      "Community health sensitization via the ÀYÈWÒ movie premiere in Owo"
+    ],
+    fileUrl: "/assets/aistudio/LETTER_OF_APPRECIATION__Y_W__MOVIE_PREMIERE_OWO__1__2ccdc643.pdf"
+  }
+];
+
